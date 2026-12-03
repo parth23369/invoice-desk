@@ -1,0 +1,6 @@
+vendor_id,name,gstin,state_code,gst_status,bank_account,ifsc,approved,address
+V001,Sharma Packaging Industries,07AAFFS4321K1Z6,07,registered,50100123456789,HDFC0001234,yes,"Plot 12, Okhla Industrial Area, New Delhi 110020"
+V002,Bluepeak Cloud Services Pvt Ltd,29AABCB7788Q1ZM,29,registered,60200987654321,ICIC0004567,yes,"4th Floor, Embassy Tech Square, Bengaluru 560103"
+V003,Gupta Hardware Traders,07AAEPG2211M1Z1,07,composition,30011223344556,SBIN0004211,yes,"Shop 8, Karol Bagh Market, New Delhi 110005"
+V004,Metro Stationers LLP,27AAHFM5566D1Z6,27,registered,70055667788990,UTIB0001122,yes,"Unit 3, Andheri Kurla Road, Mumbai 400059"
+V005,Delta Lab Instruments Pvt Ltd,24AACCD9012L1ZQ,24,registered,40199887766554,KKBK0002233,yes,"GIDC Phase 2, Vatva, Ahmedabad 382445"

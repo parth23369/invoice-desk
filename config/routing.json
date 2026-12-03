@@ -1,0 +1,196 @@
+{
+  "_comment": "Exception type -> decision class, owner, deadline and next steps. Owners follow the 'who owns it' logic: receiving owns quantity, procurement owns price/PO, tax owns tax, AP routes and follows up. All contacts are fictional.",
+  "teams": {
+    "AP": {"name": "Accounts Payable", "contact": "ap-desk@acme-demo.example"},
+    "AP Lead": {"name": "AP Lead", "contact": "ap-lead@acme-demo.example"},
+    "Receiving": {"name": "Receiving and Warehouse", "contact": "receiving@acme-demo.example"},
+    "Procurement": {"name": "Procurement", "contact": "procurement@acme-demo.example"},
+    "Requisitioner": {"name": "Requesting department", "contact": "requesting-dept@acme-demo.example"},
+    "Tax": {"name": "Tax and Compliance", "contact": "tax@acme-demo.example"},
+    "Quality": {"name": "Quality Inspection", "contact": "quality@acme-demo.example"},
+    "Finance Controller": {"name": "Finance Controller", "contact": "controller@acme-demo.example"},
+    "Security": {"name": "Information Security", "contact": "security@acme-demo.example"}
+  },
+  "types": {
+    "extraction_failed": {
+      "label": "Could not read the invoice",
+      "decision": "REVIEW", "owner": "AP", "sla_hours": 8, "escalate_to": "AP Lead", "priority": 5,
+      "why_owner": "AP captures invoices, so AP keys it in by hand when the reader fails.",
+      "next_steps": ["Open the PDF and key the header and line items in manually, or ask the vendor for a text-based PDF.", "Re-run the invoice once the fields are entered."]
+    },
+    "prompt_injection": {
+      "label": "Invoice contains text aimed at an AI reader",
+      "decision": "RISK_HOLD", "owner": "Security", "sla_hours": 8, "escalate_to": "Finance Controller", "priority": 1,
+      "why_owner": "Text that tries to instruct an automated reviewer is a security signal, not a normal invoice defect.",
+      "next_steps": ["Do not pay. Open the PDF and read the flagged text.", "Check how the invoice reached us and tell the AP Lead.", "Decide whether to block the sender."]
+    },
+    "bank_details_changed": {
+      "label": "Bank details differ from the vendor record",
+      "decision": "RISK_HOLD", "owner": "Finance Controller", "sla_hours": 8, "escalate_to": "AP Lead", "priority": 2,
+      "why_owner": "Changed bank details are the classic payment-redirection pattern. Only finance can approve a bank change.",
+      "next_steps": ["Do not pay to the new account.", "Call the vendor on the phone number in the vendor master, not on the invoice, to confirm any bank change.", "If confirmed, update the vendor master through the normal change process, then re-run."]
+    },
+    "unknown_vendor": {
+      "label": "Vendor is not in the vendor master",
+      "decision": "RISK_HOLD", "owner": "Procurement", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 3,
+      "why_owner": "Procurement onboards vendors. An invoice with no PO and no vendor record can be a phantom-vendor scheme.",
+      "next_steps": ["Do not pay.", "Check whether anyone ordered from this vendor.", "If genuine, start vendor onboarding. If not, report to the AP Lead."]
+    },
+    "vendor_not_approved": {
+      "label": "Vendor is blocked or not approved",
+      "decision": "RISK_HOLD", "owner": "Procurement", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 4,
+      "why_owner": "Procurement controls the approved vendor list.",
+      "next_steps": ["Do not pay.", "Check why the vendor is blocked and whether the block still applies."]
+    },
+    "vendor_po_mismatch": {
+      "label": "Invoice vendor is not the vendor on the PO",
+      "decision": "RISK_HOLD", "owner": "Procurement", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 6,
+      "why_owner": "Procurement owns the PO and knows which vendor it was issued to.",
+      "next_steps": ["Do not pay.", "Confirm with the buyer which vendor the PO was issued to.", "Ask the vendor why the PO number was quoted."]
+    },
+    "duplicate_exact": {
+      "label": "Exact duplicate of an invoice already received",
+      "decision": "REJECT", "owner": "AP", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 7,
+      "why_owner": "AP runs duplicate detection and replies to the vendor.",
+      "next_steps": ["Send the vendor a short note that this invoice was already received.", "No payment action."]
+    },
+    "duplicate_suspected": {
+      "label": "Possible duplicate or re-issued invoice",
+      "decision": "REVIEW", "owner": "AP Lead", "sla_hours": 24, "escalate_to": "Finance Controller", "priority": 8,
+      "why_owner": "A near-duplicate can be a credit-and-rebill or a double-billing attempt. It needs a person's judgement.",
+      "next_steps": ["Compare with the earlier invoice shown in the evidence.", "Decide: duplicate (reject), credit note and rebill (continue), or different supply (continue)."]
+    },
+    "missing_hard_field": {
+      "label": "Required invoice details are missing",
+      "decision": "REJECT", "owner": "AP", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 9,
+      "why_owner": "AP returns invoices that cannot support payment or the buyer's tax credit.",
+      "next_steps": ["Return the invoice to the vendor and ask for a corrected tax invoice with the missing details.", "Re-run when the corrected invoice arrives."]
+    },
+    "gstin_invalid": {
+      "label": "GSTIN is not valid",
+      "decision": "REVIEW", "owner": "AP", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 10,
+      "why_owner": "AP checks the document. The reader may have misread a digit.",
+      "next_steps": ["Compare the GSTIN with the PDF.", "If it is really wrong, return the invoice to the vendor."]
+    },
+    "missing_review_field": {
+      "label": "Some recommended details are missing",
+      "decision": "REVIEW", "owner": "AP", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 11,
+      "why_owner": "AP decides whether the missing detail matters.",
+      "next_steps": ["Check the PDF for the missing detail.", "Ask the vendor only if the detail is needed for tax credit or matching."]
+    },
+    "doc_type_mismatch": {
+      "label": "Document type does not fit the vendor's GST status",
+      "decision": "REVIEW", "owner": "Tax", "sla_hours": 48, "escalate_to": "Finance Controller", "priority": 12,
+      "why_owner": "Tax decides whether the document can support a tax credit.",
+      "next_steps": ["Check the vendor's GST status and the document title.", "Ask the vendor for the correct document type if needed."]
+    },
+    "composition_charged_tax": {
+      "label": "Composition vendor charged GST",
+      "decision": "REVIEW", "owner": "Tax", "sla_hours": 48, "escalate_to": "Finance Controller", "priority": 13,
+      "why_owner": "Composition-scheme vendors issue a bill of supply and do not collect GST. Tax must decide how to treat this.",
+      "next_steps": ["Confirm the vendor's current registration type.", "Ask the vendor for a corrected bill of supply, or confirm they changed scheme.", "Do not claim input tax credit until resolved."]
+    },
+    "arithmetic_mismatch": {
+      "label": "Invoice numbers do not add up",
+      "decision": "REVIEW", "owner": "AP", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 14,
+      "why_owner": "AP can check the figures against the PDF. The reader may have misread a number, or the vendor made an error.",
+      "next_steps": ["Compare line values, freight, tax and total with the PDF.", "If the vendor's own arithmetic is wrong, return it for correction."]
+    },
+    "missing_po": {
+      "label": "No PO number on the invoice",
+      "decision": "REVIEW", "owner": "Requisitioner", "sla_hours": 48, "escalate_to": "Procurement", "priority": 15,
+      "why_owner": "The requesting department knows who asked for the goods or service. This can be a real purchase that skipped procurement, or a fake one.",
+      "next_steps": ["Check the candidate POs listed in the evidence.", "If this was ordered, give AP the PO number. If it was not ordered, tell AP and Procurement."]
+    },
+    "po_not_found": {
+      "label": "PO number does not exist",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 24, "escalate_to": "AP Lead", "priority": 16,
+      "why_owner": "Procurement owns PO numbers.",
+      "next_steps": ["Check whether the number was mistyped.", "If no PO exists, treat as a purchase outside procurement and tell AP."]
+    },
+    "invoice_before_po": {
+      "label": "Invoice is dated before the PO",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "AP Lead", "priority": 17,
+      "why_owner": "A PO raised after the invoice is a retrospective PO. Procurement decides if it is acceptable.",
+      "next_steps": ["Confirm the PO was raised after the fact and whether that is allowed.", "Record the reason."]
+    },
+    "po_amended": {
+      "label": "Invoice matches a PO revision that took effect after the invoice date",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "Head of Procurement", "priority": 18,
+      "why_owner": "Procurement made the amendment and knows which version is authoritative.",
+      "next_steps": ["Confirm the amended price or quantity was agreed with the vendor.", "If yes, tell AP to treat the newer revision as authoritative and re-run."]
+    },
+    "category_mismatch": {
+      "label": "Invoice looks like a different kind of purchase from the PO",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "AP Lead", "priority": 19,
+      "why_owner": "Procurement set the PO category that decides the match type.",
+      "next_steps": ["Check whether the PO category is correct.", "If the PO category is wrong, fix it and re-run."]
+    },
+    "item_not_on_po": {
+      "label": "Invoice line is not on the PO",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "AP Lead", "priority": 20,
+      "why_owner": "Procurement owns what was ordered.",
+      "next_steps": ["Check whether the item was ordered by a PO change or a separate PO.", "If not ordered, return the line to the vendor."]
+    },
+    "unmapped_item": {
+      "label": "Vendor item code or unit is not mapped",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "AP Lead", "priority": 21,
+      "why_owner": "Procurement maintains the item and unit-of-measure mapping, so the fix is made once and not repeated on every invoice.",
+      "next_steps": ["Add the vendor's item code and unit conversion to the item map.", "Re-run the invoice."]
+    },
+    "qty_over_po": {
+      "label": "Billed quantity is more than the PO allows",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "Head of Procurement", "priority": 22,
+      "why_owner": "Procurement owns the ordered quantity and decides whether to amend the PO or dispute the bill.",
+      "next_steps": ["Check whether an earlier invoice already billed this quantity.", "Either amend the PO or ask the vendor for a credit note."]
+    },
+    "price_variance": {
+      "label": "Price differs from the PO beyond tolerance",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "Head of Procurement", "priority": 23,
+      "why_owner": "Procurement negotiated the PO price and knows whether a price change was agreed.",
+      "next_steps": ["Check whether a price change was agreed (contract escalator, currency, verbal change).", "If agreed, amend the PO and tell AP. If not, ask the vendor for a corrected invoice or credit note."]
+    },
+    "freight_over_terms": {
+      "label": "Freight is more than the PO terms allow",
+      "decision": "REVIEW", "owner": "Procurement", "sla_hours": 48, "escalate_to": "AP Lead", "priority": 24,
+      "why_owner": "Procurement agreed the freight terms with the vendor.",
+      "next_steps": ["Check the PO freight terms against the invoice.", "Approve the extra freight or ask the vendor to correct it."]
+    },
+    "tax_mismatch": {
+      "label": "Tax does not match the PO tax rate",
+      "decision": "REVIEW", "owner": "Tax", "sla_hours": 72, "escalate_to": "Finance Controller", "priority": 25,
+      "why_owner": "Tax decides the correct rate and whether the invoice supports a tax credit. Do not post until resolved.",
+      "next_steps": ["Check the HSN and the rate that applies.", "Ask the vendor for a corrected invoice if the rate is wrong."]
+    },
+    "tax_jurisdiction": {
+      "label": "Tax type does not fit the supplier's state",
+      "decision": "REVIEW", "owner": "Tax", "sla_hours": 72, "escalate_to": "Finance Controller", "priority": 26,
+      "why_owner": "Tax owns place-of-supply rules.",
+      "next_steps": ["Check the supplier state, buyer state and place of supply.", "Ask the vendor to reissue if the tax type is wrong."]
+    },
+    "qty_not_received": {
+      "label": "Billed quantity has not been fully received",
+      "decision": "HOLD", "owner": "Receiving", "sla_hours": 48, "escalate_to": "Head of Operations", "priority": 30,
+      "why_owner": "Receiving is the only team that knows what physically arrived. AP cannot tell which number is right.",
+      "next_steps": ["Check whether the remaining goods have arrived and post the goods receipt.", "If goods are still to come, confirm the expected date.", "The invoice re-runs and resumes by itself once the receipt is posted."]
+    },
+    "inspection_pending": {
+      "label": "Goods received but inspection is not finished",
+      "decision": "HOLD", "owner": "Quality", "sla_hours": 72, "escalate_to": "Head of Operations", "priority": 31,
+      "why_owner": "Quality confirms the goods meet specification before payment.",
+      "next_steps": ["Complete the inspection and record the result.", "The invoice re-runs and resumes by itself once the result is recorded."]
+    },
+    "inspection_failed": {
+      "label": "Goods failed inspection",
+      "decision": "REVIEW", "owner": "Quality", "sla_hours": 48, "escalate_to": "Head of Operations", "priority": 32,
+      "why_owner": "Quality decides whether to reject, rework or accept with a concession.",
+      "next_steps": ["Decide reject, rework or concession.", "Tell Procurement so the vendor can be contacted."]
+    },
+    "high_value_approval": {
+      "label": "High-value invoice needs a person's approval",
+      "decision": "REVIEW", "owner": "AP Lead", "sla_hours": 24, "escalate_to": "Finance Controller", "priority": 40,
+      "why_owner": "Finance requires a human sign-off above the approval limit, even when every check passes.",
+      "next_steps": ["Review the summary of checks passed.", "Approve for payment or send back."]
+    }
+  }
+}

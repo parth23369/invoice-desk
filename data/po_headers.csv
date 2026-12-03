@@ -1,0 +1,14 @@
+po_number,version,valid_from,vendor_id,category,requisitioner,freight_terms,freight_cap
+PO-1001,1,2026-10-01,V001,goods,Production - Packaging (Neha R.),actual_capped,1500
+PO-1002,1,2026-10-10,V001,goods,Production - Packaging (Neha R.),included,0
+PO-1003,1,2026-10-01,V001,goods,Logistics (Imran K.),included,0
+PO-1003,2,2026-11-20,V001,goods,Logistics (Imran K.),included,0
+PO-1004,1,2026-10-12,V001,goods,Dispatch (Sunita P.),included,0
+PO-1006,1,2026-10-14,V001,goods,Production - Packaging (Neha R.),included,0
+PO-2001,1,2026-09-01,V002,services,IT (Rohan M.),included,0
+PO-3001,1,2026-10-20,V004,goods,Admin (Kavita S.),actual_capped,800
+PO-3002,1,2026-10-25,V004,goods,Admin (Kavita S.),included,0
+PO-3003,1,2026-10-26,V004,goods,Admin (Kavita S.),included,0
+PO-3004,1,2026-10-28,V004,goods,Admin (Kavita S.),included,0
+PO-4001,1,2026-10-15,V003,goods,Maintenance (Arjun T.),included,0
+PO-5001,1,2026-09-20,V005,capex_inspected,R and D (Dr. Mehta),included,0

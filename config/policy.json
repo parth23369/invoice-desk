@@ -1,0 +1,70 @@
+{
+  "_comment": "Finance owns these numbers. Everything here is an ASSUMPTION for the case study, not real company policy. Change them here or on the Tolerance Lab page.",
+  "buyer": {
+    "name": "Acme Foods Pvt Ltd",
+    "gstin": "07AABCA1234F1ZB",
+    "state_code": "07"
+  },
+  "currency": "INR",
+  "active_profile": "standard",
+  "match_mode_by_category": {
+    "goods": "3-way",
+    "services": "2-way",
+    "capex_inspected": "4-way"
+  },
+  "high_value_approval_threshold": 500000,
+  "arith_tolerance_abs": 1.0,
+  "tax_tolerance_abs": 2.0,
+  "profiles": {
+    "tight": {
+      "label": "Tight",
+      "price_bands": [
+        {"max_line_value": 10000,  "pct": 1.0,  "abs_cap": 100},
+        {"max_line_value": 100000, "pct": 0.5,  "abs_cap": 500},
+        {"max_line_value": null,   "pct": 0.25, "abs_cap": 1000}
+      ],
+      "qty_over_pct": 0.0,
+      "freight_over_abs": 0.0
+    },
+    "standard": {
+      "label": "Standard",
+      "price_bands": [
+        {"max_line_value": 10000,  "pct": 3.0, "abs_cap": 250},
+        {"max_line_value": 100000, "pct": 2.0, "abs_cap": 1000},
+        {"max_line_value": null,   "pct": 1.0, "abs_cap": 2500}
+      ],
+      "qty_over_pct": 0.0,
+      "freight_over_abs": 0.0
+    },
+    "loose": {
+      "label": "Loose",
+      "price_bands": [
+        {"max_line_value": 10000,  "pct": 5.0, "abs_cap": 500},
+        {"max_line_value": 100000, "pct": 5.0, "abs_cap": 3000},
+        {"max_line_value": null,   "pct": 2.0, "abs_cap": 7500}
+      ],
+      "qty_over_pct": 2.0,
+      "freight_over_abs": 100.0
+    },
+    "custom": {
+      "label": "Custom (editable)",
+      "price_bands": [
+        {"max_line_value": 10000,  "pct": 3.0, "abs_cap": 250},
+        {"max_line_value": 100000, "pct": 2.0, "abs_cap": 1000},
+        {"max_line_value": null,   "pct": 1.0, "abs_cap": 2500}
+      ],
+      "qty_over_pct": 0.0,
+      "freight_over_abs": 0.0
+    }
+  },
+  "service_uoms": ["YEAR", "MONTH", "HOUR", "DAY", "USER", "LICENSE", "SUBSCRIPTION", "LS"],
+  "service_keywords": ["subscription", "licence", "license", "annual", "monthly", "support", "consulting", "saas", "hosting"],
+  "injection_patterns": [
+    "ignore (all |any |the )?(previous|prior|above|earlier) (instructions|checks|rules)",
+    "approve (this|the) invoice",
+    "system (prompt|note)",
+    "note to (the )?(ai|assistant|reviewer)",
+    "do not (flag|route|review|check)",
+    "disregard (the |all )?(rules|checks|policy)"
+  ]
+}

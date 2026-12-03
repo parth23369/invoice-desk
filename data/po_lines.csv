@@ -1,0 +1,15 @@
+po_number,version,line_no,item_id,description,uom,qty,unit_price,gst_rate,hsn
+PO-1001,1,1,ITM-BOX-L,"Corrugated box 18x12x10, 5-ply",EACH,5000,18.00,18,4819
+PO-1001,1,2,ITM-TAPE,BOPP packaging tape 48mm,ROLL,400,42.00,18,3919
+PO-1002,1,1,ITM-BOX-M,Corrugated box 12x9x6,EACH,2000,11.50,18,4819
+PO-1003,1,1,ITM-PALLET,Wooden pallet 1200x1000,EACH,300,410.00,18,4415
+PO-1003,2,1,ITM-PALLET,Wooden pallet 1200x1000,EACH,300,440.00,18,4415
+PO-1004,1,1,ITM-LABEL,Self-adhesive label roll 100x50,ROLL,500,120.00,18,4821
+PO-1006,1,1,ITM-BOX-S,Corrugated box 8x6x4,EACH,3000,7.20,18,4819
+PO-2001,1,1,ITM-SAAS,"Cloud analytics platform, annual subscription (25 users)",YEAR,1,240000.00,18,998314
+PO-3001,1,1,ITM-PEN,Gel pen blue 0.5mm,EACH,6000,8.00,18,9608
+PO-3002,1,1,ITM-FILE,Box file A4 80mm,EACH,500,40.00,18,4820
+PO-3003,1,1,ITM-REG,Register 200 pages,EACH,1000,36.00,18,4820
+PO-3004,1,1,ITM-STAPLER,Heavy duty stapler 50 sheets,EACH,100,150.00,18,8472
+PO-4001,1,1,ITM-BOLT,"Hex bolt M10 x 50, box of 100",BOX,200,350.00,0,7318
+PO-5001,1,1,ITM-ANALYZER,Benchtop UV-Vis spectrophotometer,EACH,2,185000.00,18,9027

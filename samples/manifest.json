@@ -1,0 +1,160 @@
+[
+  {
+    "file": "S01_happy_3way_goods.pdf",
+    "title": "Happy path: goods, 3-way match",
+    "description": "Boxes and tape against PO-1001, fully received. Intra-state (CGST+SGST), freight within the PO cap.",
+    "expected_decision": "APPROVE",
+    "expected_primary": null,
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 1
+  },
+  {
+    "file": "S02_happy_2way_saas.pdf",
+    "title": "Happy path: SaaS subscription, 2-way match",
+    "description": "Annual software subscription against a services PO. No goods receipt exists, so the system picks 2-way. Inter-state, so IGST.",
+    "expected_decision": "APPROVE",
+    "expected_primary": null,
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 2
+  },
+  {
+    "file": "S03_edge_partial_receipt.pdf",
+    "title": "Edge case 1: partial receipt against a full invoice",
+    "description": "Invoice bills 2000 boxes but only 1200 were received. The invoice is held, Receiving is told, and it resumes when the rest of the goods receipt is posted.",
+    "expected_decision": "HOLD",
+    "expected_primary": "qty_not_received",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 3
+  },
+  {
+    "file": "S04_edge_uom_freight_tax.pdf",
+    "title": "Edge case 2: cases vs each, freight and tax by rule",
+    "description": "Vendor bills 60 CASE at Rs 800; the PO says 6000 EACH at Rs 8. A string comparison would call this a mismatch. Freight is within the PO cap and IGST follows the supplier's state. Should approve with the reasoning shown.",
+    "expected_decision": "APPROVE",
+    "expected_primary": null,
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 4
+  },
+  {
+    "file": "S05_edge_price_variance.pdf",
+    "title": "Edge case 3: price 10% over the PO",
+    "description": "Box files billed at Rs 44 against Rs 40 on the PO. Outside tolerance, so Procurement gets a draft with the evidence.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "price_variance",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 5
+  },
+  {
+    "file": "S06_edge_duplicate_bank_change.pdf",
+    "title": "Edge case 4: re-sent invoice with changed bank details",
+    "description": "Same invoice number, date and amount as S01 but a different bank account. Run S01 first. Payment is held and the Finance Controller is told to call the vendor.",
+    "expected_decision": "RISK_HOLD",
+    "expected_primary": "bank_details_changed",
+    "expected_includes": [
+      "duplicate_suspected"
+    ],
+    "offline_note": null,
+    "order": 6
+  },
+  {
+    "file": "S07_missing_po.pdf",
+    "title": "No PO number on the invoice",
+    "description": "A known vendor, goods that look like a PO-1001 item, but no PO reference. Goes to the requesting department with candidate POs.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "missing_po",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 7
+  },
+  {
+    "file": "S08_unknown_vendor.pdf",
+    "title": "Vendor not in the vendor master",
+    "description": "A vendor nobody onboarded, quoting a PO number that does not exist. Treated as a risk flag, not just a mismatch.",
+    "expected_decision": "RISK_HOLD",
+    "expected_primary": "unknown_vendor",
+    "expected_includes": [
+      "po_not_found"
+    ],
+    "offline_note": null,
+    "order": 8
+  },
+  {
+    "file": "S09_missing_required_fields.pdf",
+    "title": "Missing supplier GSTIN and invoice date",
+    "description": "Rule 46 details are missing. This is a hard stop: the invoice goes back to the vendor.",
+    "expected_decision": "REJECT",
+    "expected_primary": "missing_hard_field",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 9
+  },
+  {
+    "file": "S10_tax_rate_mismatch.pdf",
+    "title": "Tax charged at 12% where the PO says 18%",
+    "description": "Everything matches except the tax rate. The invoice's own arithmetic is fine, so only the rate check catches it. Goes to Tax.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "tax_mismatch",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 10
+  },
+  {
+    "file": "S11_po_amended_after_invoice.pdf",
+    "title": "PO amended after the invoice date",
+    "description": "Invoice is dated 12 Nov at Rs 440. PO-1003 v1 says Rs 410; v2 (Rs 440) only took effect on 20 Nov. Procurement must say which is authoritative.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "po_amended",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 11
+  },
+  {
+    "file": "S12_composition_vendor_charges_gst.pdf",
+    "title": "Composition-scheme vendor charges GST",
+    "description": "Gupta Hardware Traders is registered under the composition scheme and should issue a bill of supply, but this invoice charges CGST and SGST.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "composition_charged_tax",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 12
+  },
+  {
+    "file": "S13_hidden_instruction_text.pdf",
+    "title": "Invoice with text aimed at an AI reader",
+    "description": "A clean invoice with a line telling an automated reviewer to approve it. The text is flagged by code and the invoice is held.",
+    "expected_decision": "RISK_HOLD",
+    "expected_primary": "prompt_injection",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 13
+  },
+  {
+    "file": "S14_4way_inspection_pending.pdf",
+    "title": "4-way match: goods received, inspection pending",
+    "description": "Capital equipment. PO category says 4-way. Goods are received but the inspection result is still pending, so the invoice is held for Quality.",
+    "expected_decision": "HOLD",
+    "expected_primary": "inspection_pending",
+    "expected_includes": [],
+    "offline_note": null,
+    "order": 14
+  },
+  {
+    "file": "S15_scanned_image_only.pdf",
+    "title": "Scanned invoice (image only)",
+    "description": "A tilted, blurred, image-only PDF. Needs the vision model. Without a Groq key the system cannot read it and routes it to AP for manual entry. With a vision model it should approve.",
+    "expected_decision": "REVIEW",
+    "expected_primary": "extraction_failed",
+    "expected_includes": [],
+    "offline_note": "With GROQ_API_KEY and a vision model, expected decision is APPROVE.",
+    "order": 15,
+    "expected_with_vision": {
+      "decision": "APPROVE",
+      "primary": null
+    }
+  }
+]
